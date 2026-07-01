@@ -62,6 +62,61 @@ docker compose up --build
 Файл SQLite хранится на томе `approval-data` (`/data/approval.db`). Healthcheck
 опрашивает `GET /health`.
 
+## Демоданные
+
+Чтобы после первого запуска сразу увидеть работу основных сценариев, есть seed-скрипт.
+Он наполняет БД реалистичными связанными данными **через сервисный слой**, поэтому вместе
+с заявками создаются и соответствующие аудит/outbox-события — как при обычной работе.
+
+```bash
+# Предварительно применить миграции: alembic upgrade head
+python -m approval_service.seed            # загрузить демоданные (идемпотентно)
+python -m approval_service.seed --reset    # очистить демоданные и загрузить заново
+```
+
+Повторный запуск не создаёт дублей — у каждой заявки стабильный `Idempotency-Key`, а
+решения применяются только к ещё не решённым заявкам.
+
+**Что будет создано** — 7 заявок в 2 workspace, покрывающих все статусы и типы источника,
+плюс события в `approval_events`:
+
+| Workspace | Заявка | sourceType | Статус |
+| --- | --- | --- | --- |
+| `ws_marketing` | Instagram reel - summer launch | `publication` | `pending` |
+| `ws_marketing` | Q3 email drip scenario | `scenario` | `approved` |
+| `ws_marketing` | Blog post edit - tone pass | `edit` | `rejected` |
+| `ws_marketing` | Partner banner - external campaign | `external` | `cancelled` |
+| `ws_content` | YouTube short - tutorial series | `publication` | `pending` |
+| `ws_content` | Landing hero image | `publication` | `approved` |
+| `ws_content` | Onboarding flow scenario | `scenario` | `pending` |
+
+**Демо-пользователи.** Отдельной таблицы пользователей нет — это внешние идентификаторы,
+передаваемые в заголовке `X-User-Id` вместе со scopes в `X-Actions`. **Паролей нет**:
+аутентификация локально — заглушка на заголовках (см. раздел ниже).
+
+| Пользователь (`X-User-Id`) | Роль | Scopes (`X-Actions`) |
+| --- | --- | --- |
+| `usr_creator` | Автор заявок | `approval:read,approval:create` |
+| `usr_reviewer` | Ревьюер | `approval:read,approval:decide` |
+| `usr_manager` | Менеджер (полный доступ) | `approval:read,approval:create,approval:decide,approval:cancel` |
+| `usr_viewer` | Наблюдатель (только чтение) | `approval:read` |
+
+Пример — посмотреть заявки маркетинга как ревьюер:
+
+```bash
+curl "http://localhost:8000/api/v1/workspaces/ws_marketing/approval-requests" \
+  -H "X-Workspace-Id: ws_marketing" -H "X-User-Id: usr_reviewer" -H "X-Actions: approval:read"
+```
+
+**Очистка демоданных:**
+
+```bash
+python -m approval_service.seed --reset    # удаляет данные демо-workspace и грузит заново
+```
+
+Для полной очистки локальной БД удалите файл SQLite (`rm approval.db`) или пересоздайте
+схему: `alembic downgrade base && alembic upgrade head`.
+
 ## Тесты
 
 ```bash
