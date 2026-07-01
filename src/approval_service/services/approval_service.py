@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 
 from approval_service.auth.context import AuthContext
+from approval_service.events.publisher import EventPublisher
 from approval_service.models.approval_event import ApprovalEvent
 from approval_service.models.approval_request import ApprovalRequest
 from approval_service.models.enums import ApprovalStatus, EventType
@@ -40,8 +41,11 @@ def _utcnow() -> datetime:
 class ApprovalService:
     """Coordinates approval-request use cases over the repository."""
 
-    def __init__(self, repository: ApprovalRepository) -> None:
+    def __init__(
+        self, repository: ApprovalRepository, publisher: EventPublisher
+    ) -> None:
         self._repo = repository
+        self._publisher = publisher
 
     async def create_request(
         self,
@@ -82,7 +86,7 @@ class ApprovalService:
             event = self._build_event(
                 entity, EventType.CREATED, None, ApprovalStatus.PENDING, auth.user_id
             )
-            await self._repo.add_event(event)
+            await self._publisher.publish(event)
             await self._repo.commit()
         except IntegrityError:
             await self._repo.rollback()
@@ -177,7 +181,7 @@ class ApprovalService:
         event = self._build_event(
             entity, event_type, from_status, new_status, auth.user_id
         )
-        await self._repo.add_event(event)
+        await self._publisher.publish(event)
         await self._repo.commit()
         return entity
 
