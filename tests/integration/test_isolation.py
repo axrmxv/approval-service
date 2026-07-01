@@ -42,9 +42,7 @@ async def test_list_does_not_leak_other_workspace_requests(
 ) -> None:
     await client.post(WS1_BASE, json=CREATE_BODY, headers=auth_headers())
 
-    response = await client.get(
-        WS2_BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9")
-    )
+    response = await client.get(WS2_BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9"))
 
     assert response.status_code == 200
     assert response.json()["meta"]["total"] == 0
@@ -55,8 +53,6 @@ async def test_path_workspace_must_match_caller_workspace(
     client: AsyncClient, auth_headers: Headers
 ) -> None:
     # Caller authenticated for ws2 but hitting a ws1 path -> forbidden
-    response = await client.get(
-        WS1_BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9")
-    )
+    response = await client.get(WS1_BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9"))
 
     assert response.status_code == 403

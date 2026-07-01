@@ -1,9 +1,9 @@
 """Enumerations shared across models, schemas, and services."""
 
-from enum import Enum
+from enum import StrEnum
 
 
-class SourceType(str, Enum):
+class SourceType(StrEnum):
     """Type of the external content an approval request refers to."""
 
     PUBLICATION = "publication"
@@ -12,7 +12,7 @@ class SourceType(str, Enum):
     EXTERNAL = "external"
 
 
-class ApprovalStatus(str, Enum):
+class ApprovalStatus(StrEnum):
     """Lifecycle status of an approval request.
 
     ``PENDING`` is the only non-terminal state; the others are final.
@@ -24,7 +24,7 @@ class ApprovalStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     """Type of a recorded approval event (audit trail + outbox)."""
 
     CREATED = "created"

@@ -51,9 +51,7 @@ async def list_approval_requests(
     """List the workspace's approval requests (paginated)."""
     items, total = await service.list_requests(auth, page, limit)
     data = [ApprovalResponse.model_validate(item) for item in items]
-    return PaginatedResponse(
-        data=data, meta=PageMeta(total=total, page=page, limit=limit)
-    )
+    return PaginatedResponse(data=data, meta=PageMeta(total=total, page=page, limit=limit))
 
 
 @router.get("/{request_id}", response_model=ApiResponse[ApprovalResponse])

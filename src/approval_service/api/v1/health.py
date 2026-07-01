@@ -1,5 +1,7 @@
 """Liveness and readiness endpoints."""
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -17,7 +19,7 @@ async def health() -> dict[str, str]:
 
 
 @router.get("/ready")
-async def ready(db: AsyncSession = Depends(get_db)) -> JSONResponse:
+async def ready(db: Annotated[AsyncSession, Depends(get_db)]) -> JSONResponse:
     """Readiness probe — verify the database is reachable via ``SELECT 1``."""
     try:
         await db.execute(text("SELECT 1"))

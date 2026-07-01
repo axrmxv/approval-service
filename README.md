@@ -179,6 +179,7 @@ src/approval_service/
   services/          # бизнес-логика, статусный автомат, доменные ошибки
   events/            # Protocol EventPublisher + OutboxEventPublisher
   api/v1/            # тонкие роутеры + health
+  utils.py           # общие хелперы (id / UTC-время)
 alembic/             # миграции
 tests/               # unit + integration
 ```

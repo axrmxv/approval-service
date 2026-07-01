@@ -11,7 +11,7 @@ Errors are deliberately generic and never echo header values, to avoid leaking
 sensitive data.
 """
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Path, status
@@ -43,7 +43,7 @@ async def get_auth_context(
     return AuthContext(workspace_id=workspace_id, user_id=user_id, actions=actions)
 
 
-def require_action(action: str) -> Callable[..., AuthContext]:
+def require_action(action: str) -> Callable[..., Awaitable[AuthContext]]:
     """Build a dependency that enforces workspace match and a required action."""
 
     async def dependency(

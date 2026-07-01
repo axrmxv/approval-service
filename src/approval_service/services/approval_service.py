@@ -5,7 +5,6 @@ machine, and writes an audit/outbox event for every successful change — all in
 one transaction. Event payloads are built from a safe public projection only.
 """
 
-from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.exc import IntegrityError
@@ -27,23 +26,17 @@ from approval_service.services.errors import (
     NotFoundError,
     ValidationError,
 )
+from approval_service.utils import utcnow
 
 MIN_PAGE = 1
 MIN_LIMIT = 1
 MAX_LIMIT = 100
 
 
-def _utcnow() -> datetime:
-    """Return the current timezone-aware UTC timestamp."""
-    return datetime.now(timezone.utc)
-
-
 class ApprovalService:
     """Coordinates approval-request use cases over the repository."""
 
-    def __init__(
-        self, repository: ApprovalRepository, publisher: EventPublisher
-    ) -> None:
+    def __init__(self, repository: ApprovalRepository, publisher: EventPublisher) -> None:
         self._repo = repository
         self._publisher = publisher
 
@@ -55,9 +48,7 @@ class ApprovalService:
     ) -> ApprovalRequest:
         """Create a pending request, or return the existing one on replay."""
         if idempotency_key:
-            existing = await self._repo.get_by_idempotency_key(
-                auth.workspace_id, idempotency_key
-            )
+            existing = await self._repo.get_by_idempotency_key(auth.workspace_id, idempotency_key)
             if existing is not None:
                 return existing
 
@@ -172,15 +163,13 @@ class ApprovalService:
         from_status = entity.status
         entity.status = new_status
         entity.decision_actor = auth.user_id
-        entity.decided_at = _utcnow()
+        entity.decided_at = utcnow()
         if comment is not None:
             entity.decision_comment = comment
         if reason is not None:
             entity.decision_reason = reason
 
-        event = self._build_event(
-            entity, event_type, from_status, new_status, auth.user_id
-        )
+        event = self._build_event(entity, event_type, from_status, new_status, auth.user_id)
         await self._publisher.publish(event)
         await self._repo.commit()
         return entity

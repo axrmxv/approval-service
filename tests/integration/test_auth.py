@@ -27,24 +27,16 @@ async def test_missing_headers_returns_401(client: AsyncClient) -> None:
 
 
 @pytest.mark.integration
-async def test_missing_scope_returns_403(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_missing_scope_returns_403(client: AsyncClient, auth_headers: Headers) -> None:
     # Caller has only read, tries to create
-    response = await client.post(
-        BASE, json=CREATE_BODY, headers=auth_headers(actions=(READ,))
-    )
+    response = await client.post(BASE, json=CREATE_BODY, headers=auth_headers(actions=(READ,)))
 
     assert response.status_code == 403
 
 
 @pytest.mark.integration
-async def test_workspace_mismatch_returns_403(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_workspace_mismatch_returns_403(client: AsyncClient, auth_headers: Headers) -> None:
     # Authenticated for ws2 but requesting a ws1 path
-    response = await client.get(
-        BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9")
-    )
+    response = await client.get(BASE, headers=auth_headers(workspace_id="ws2", user_id="usr_9"))
 
     assert response.status_code == 403

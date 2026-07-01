@@ -42,24 +42,14 @@ class ApprovalRepository:
         self, workspace_id: str, page: int, limit: int
     ) -> tuple[list[ApprovalRequest], int]:
         """Return a page of requests plus the total count, scoped to workspace."""
-        base = select(ApprovalRequest).where(
-            ApprovalRequest.workspace_id == workspace_id
-        )
-        total = await self._session.scalar(
-            select(func.count()).select_from(base.subquery())
-        )
+        base = select(ApprovalRequest).where(ApprovalRequest.workspace_id == workspace_id)
+        total = await self._session.scalar(select(func.count()).select_from(base.subquery()))
         offset = (page - 1) * limit
-        stmt = (
-            base.order_by(ApprovalRequest.created_at.desc())
-            .offset(offset)
-            .limit(limit)
-        )
+        stmt = base.order_by(ApprovalRequest.created_at.desc()).offset(offset).limit(limit)
         result = await self._session.execute(stmt)
         return list(result.scalars().all()), int(total or 0)
 
-    async def get_by_idempotency_key(
-        self, workspace_id: str, key: str
-    ) -> ApprovalRequest | None:
+    async def get_by_idempotency_key(self, workspace_id: str, key: str) -> ApprovalRequest | None:
         """Return a request matching an idempotency key within the workspace."""
         stmt = select(ApprovalRequest).where(
             ApprovalRequest.workspace_id == workspace_id,

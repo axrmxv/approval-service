@@ -25,9 +25,7 @@ async def _create(client: AsyncClient, headers: dict[str, str]) -> str:
 
 
 @pytest.mark.integration
-async def test_create_returns_pending_request(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_create_returns_pending_request(client: AsyncClient, auth_headers: Headers) -> None:
     response = await client.post(BASE, json=CREATE_BODY, headers=auth_headers())
 
     assert response.status_code == 201
@@ -38,9 +36,7 @@ async def test_create_returns_pending_request(
 
 
 @pytest.mark.integration
-async def test_list_and_get_single_request(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_list_and_get_single_request(client: AsyncClient, auth_headers: Headers) -> None:
     request_id = await _create(client, auth_headers())
 
     listed = await client.get(BASE, headers=auth_headers())

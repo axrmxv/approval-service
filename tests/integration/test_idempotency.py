@@ -18,9 +18,7 @@ Headers = Callable[..., dict[str, str]]
 
 
 @pytest.mark.integration
-async def test_replayed_request_returns_same_id(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_replayed_request_returns_same_id(client: AsyncClient, auth_headers: Headers) -> None:
     headers = auth_headers(idempotency_key="idem-key-1")
 
     # Act: same request sent twice
@@ -34,9 +32,7 @@ async def test_replayed_request_returns_same_id(
 
 
 @pytest.mark.integration
-async def test_replay_does_not_create_duplicate(
-    client: AsyncClient, auth_headers: Headers
-) -> None:
+async def test_replay_does_not_create_duplicate(client: AsyncClient, auth_headers: Headers) -> None:
     headers = auth_headers(idempotency_key="idem-key-2")
 
     await client.post(BASE, json=CREATE_BODY, headers=headers)
