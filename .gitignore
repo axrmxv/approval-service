@@ -24,6 +24,7 @@ coverage.xml
 *.db
 *.sqlite3
 
-# Environment files
+# Environment files (keep the committed template)
 .env
 .env.*
+!.env.example
