@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Absolute path (four slashes) so the DB lives on the mounted volume.
+      APPROVAL_DATABASE_URL: "sqlite+aiosqlite:////data/approval.db"
+      APPROVAL_APP_ENV: "local"
+    volumes:
+      - approval-data:/data
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  approval-data:

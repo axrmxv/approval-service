@@ -1,0 +1,34 @@
+# Version control
+.git
+.gitignore
+
+# Python caches / build artifacts
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+
+# Virtual environments
+.venv
+venv
+env
+
+# Tests and tooling caches
+tests
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+
+# Local SQLite databases and env files
+*.db
+*.sqlite3
+.env
+.env.*
+
+# Docs/meta not needed at build time
+.claude
