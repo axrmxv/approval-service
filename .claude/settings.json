@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(black:*)",
+      "Bash(isort:*)",
+      "Bash(ruff:*)",
+      "Bash(mypy:*)",
+      "Bash(pyright:*)",
+      "Bash(bandit:*)",
+      "Bash(pytest:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(gh search:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'for f in $CLAUDE_FILE_PATHS; do case \"$f\" in *.py) command -v ruff >/dev/null 2>&1 && ruff check --fix \"$f\" >/dev/null 2>&1; command -v black >/dev/null 2>&1 && black -q \"$f\" >/dev/null 2>&1;; esac; done; exit 0'"
+          }
+        ]
+      }
+    ]
+  }
+}
